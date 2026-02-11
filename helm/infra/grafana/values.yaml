@@ -1,0 +1,27 @@
+grafana:
+  adminUser: admin
+  adminPassword: "REPLACE_ME_CHANGE_AT_INSTALL"
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+dashboards:
+  default:
+    node-health.json:
+      json: |
+        {}
+    pod-cpu-memory.json:
+      json: |
+        {}
+    request-latency.json:
+      json: |
+        {}

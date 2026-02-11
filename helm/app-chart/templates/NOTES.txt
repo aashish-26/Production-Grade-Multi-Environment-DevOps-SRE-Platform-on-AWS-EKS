@@ -1,0 +1,9 @@
+1. Get application URL:
+
+{{- if eq .Values.service.type "LoadBalancer" }}
+  kubectl get svc -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- else }}
+  kubectl get ingress -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- end }}
+
+2. To enable HPA ensure metrics-server is installed.

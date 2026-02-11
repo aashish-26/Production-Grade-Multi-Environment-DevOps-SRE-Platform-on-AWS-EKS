@@ -1,0 +1,9 @@
+apiVersion: v2
+name: grafana-wrapper
+description: "Wrapper chart to install Grafana and load dashboards from this repo"
+version: 0.1.0
+appVersion: "9.x"
+dependencies:
+- name: grafana
+  version: ">= 6.0.0"
+  repository: "https://grafana.github.io/helm-charts"

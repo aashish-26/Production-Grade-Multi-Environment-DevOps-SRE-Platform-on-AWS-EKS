@@ -1,0 +1,71 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+backend.hcl
+plan.out
+
+# Terraform workspace local files
+/.terraform.tfstate
+/.terraform.tfstate.backup
+
+# Terraform sensitive local files
+*.tfvars
+*.tfvars.json
+
+# Python
+venv/
+.venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+
+# Docker
+*.tar
+docker-compose.override.yml
+
+# Node
+node_modules/
+dist/
+build/
+
+# Kubernetes
+.kube/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Helm
+**/charts/
+**/Chart.lock
+**/requirements.lock
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and keys
+*.pem
+*.key
+*.crt
+.env
+.env.*
+secrets.yml
+secrets.yaml
+
+# Logs
+*.log
+
+# Misc
+.pytest_cache/

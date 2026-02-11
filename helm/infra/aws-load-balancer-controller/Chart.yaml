@@ -1,0 +1,9 @@
+apiVersion: v2
+name: aws-load-balancer-controller-wrapper
+description: "Wrapper to install AWS Load Balancer Controller via Helm"
+version: 0.1.0
+appVersion: "2.x"
+dependencies:
+- name: aws-load-balancer-controller
+  version: ">= 1.4.0"
+  repository: "https://aws.github.io/eks-charts"

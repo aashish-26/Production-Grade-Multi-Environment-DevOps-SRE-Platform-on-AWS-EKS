@@ -1,0 +1,15 @@
+{{- if .Values.canary.enabled }}
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: {{ include "app-chart.fullname" . }}-dr
+spec:
+  host: {{ include "app-chart.fullname" . }}.{{ .Release.Namespace }}.svc.cluster.local
+  subsets:
+    - name: stable
+      labels:
+        version: stable
+    - name: canary
+      labels:
+        version: canary
+{{- end }}

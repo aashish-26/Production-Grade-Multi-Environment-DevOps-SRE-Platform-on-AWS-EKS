@@ -1,0 +1,22 @@
+# Minimal values to keep resource usage small and suited for a single cluster
+kube-prometheus-stack:
+  prometheus:
+    prometheusSpec:
+      retention: "7d"
+      resources:
+        requests:
+          cpu: 200m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+  grafana:
+    enabled: false
+  kubeStateMetrics:
+    enabled: true
+  nodeExporter:
+    enabled: true
+  alertmanager:
+    enabled: false
+# Use fewer replicas to reduce cost
+replicaCount: 1

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: metrics-server-wrapper
+description: "Wrapper to install Kubernetes Metrics Server via Helm"
+version: 0.1.0
+appVersion: "0.6.x"
+
+# Not declaring subchart dependency to avoid strict version mismatch during linting.
+# Install metrics-server directly or add a correct dependency version before installing.

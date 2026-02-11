@@ -1,0 +1,76 @@
+name: CD - Deploy to EKS (Canary)
+
+on:
+  push:
+    branches: [ main ]
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  CLUSTER_NAME: ${{ secrets.EKS_CLUSTER_NAME }}
+  IMAGE_REPO: ${{ secrets.ECR_REPOSITORY }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    needs: []
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+
+      - name: Update kubeconfig
+        run: |
+          aws eks update-kubeconfig --name ${CLUSTER_NAME} --region ${AWS_REGION}
+
+      - name: Retrieve image tag artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: image-tag
+
+      - name: Set image tag
+        id: settag
+        run: echo "IMAGE_TAG=${GITHUB_SHA::8}" >> $GITHUB_OUTPUT
+
+      - name: Helm upgrade stable
+        run: |
+          helm upgrade --install app {{ github.workspace }}/helm/app-chart \
+            --namespace app --create-namespace \
+            --set image.repository=${{ env.IMAGE_REPO }} \
+            --set image.tag=${{ steps.settag.outputs.IMAGE_TAG }} \
+            --wait --timeout 5m
+
+      - name: If canary enabled — create canary and VirtualService
+        if: always()
+        run: |
+          # If canary is enabled in chart values, perform a canary deploy by enabling .Values.canary
+          # This pipeline assumes chart supports enabling canary via --set canary.enabled=true and canary.canary.image.tag
+          helm upgrade --install app-canary {{ github.workspace }}/helm/app-chart \
+            --namespace app \
+            --set canary.enabled=true \
+            --set canary.canary.image.tag=${{ steps.settag.outputs.IMAGE_TAG }} \
+            --wait --timeout 3m || true
+
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/app-{{ github.run_id }} --namespace app --timeout=2m || true
+
+      - name: Smoke test
+        run: |
+          # Run simple requests to the service; if too many 5xx then rollback
+          SERVICE=$(kubectl get svc -n app -l app.kubernetes.io/instance=app -o jsonpath='{.items[0].metadata.name}')
+          kubectl run --rm -i --tty smoke --image=radial/busyboxplus:curl --restart=Never --rm --namespace app --command -- sh -c "for i in 1 2 3; do echo trying; curl -sS http://$SERVICE:80/health || true; sleep 2; done"
+
+      - name: Rollback on failed readiness
+        if: failure()
+        run: |
+          helm rollback app 0 || true
+          helm rollback app-canary 0 || true

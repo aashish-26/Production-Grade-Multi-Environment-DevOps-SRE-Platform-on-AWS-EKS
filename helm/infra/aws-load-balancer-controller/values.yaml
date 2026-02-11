@@ -1,0 +1,13 @@
+clusterName: "REPLACE_WITH_CLUSTER_NAME"
+region: "REPLACE_WITH_REGION"
+serviceAccount:
+  create: false # recommend creating IRSA-managed SA via Terraform
+
+replicaCount: 1
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 512Mi
